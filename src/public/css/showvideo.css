@@ -62,4 +62,18 @@
         margin-right: auto !important;
         min-height: clamp(8rem, 24vh, 14rem);
     }
+
+    /* Center the rail and content together, rather than centering each video
+       inside a wider grid column and leaving empty space beside the rail. */
+    #readerpage .reader-video-layout {
+        max-width: calc(min(80vw, calc(60vh * 16 / 9)) + 4rem);
+        margin-inline: auto;
+    }
+
+    #readerpage .reader-video-layout > .video-player,
+    #readerpage .reader-video-layout > #text-container {
+        width: 100%;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
 }

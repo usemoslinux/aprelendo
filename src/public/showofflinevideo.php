@@ -44,13 +44,13 @@ require_once PUBLIC_PATH . 'head.php';
 <body id="readerpage" <?php echo $body_css; ?>>
     <div id="main-container" class="container h-100">
         <div class="row h-100">
-            <div class="col d-flex flex-column h-100">
+            <div class="col reader-layout reader-video-layout d-flex flex-column h-100">
                 <div class="video-controls-row d-flex flex-row-reverse my-1">
-                    <button type="button" id="btn-save-offline-video" data-bs-toggle="tooltip"
+                    <button type="button" id="btn-save-offline-video" aria-label="Save" data-bs-toggle="tooltip"
                         data-bs-custom-class="custom-tooltip" data-bs-placement="bottom"
                         data-bs-title="Close & mark underlined words as reviewed"
                         class="btn btn-success ms-2 disabled">
-                        Save&nbsp;<span class="bi bi-save"></span>
+                        <span class="reader-save-label">Save&nbsp;</span><span class="bi bi-save"></span>
                     </button>
                     <span class="ms-2" data-bs-toggle="tooltip" data-bs-custom-class="custom-tooltip"
                         data-bs-placement="bottom" data-bs-title="Reader settings">

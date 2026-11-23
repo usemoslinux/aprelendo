@@ -64,10 +64,11 @@ require_once PUBLIC_PATH . 'head.php';
 
 <body id="readerpage" <?php echo $reader_class; ?>>
     <div class="offset-lg-2 col-lg-8 h-100">
-        <div class="d-flex flex-column h-100">
+        <div class="reader-layout d-flex flex-column h-100">
             <div id="sidebar" class="d-flex flex-row-reverse mt-2 mx-3">
                 <button id="<?php echo $has_next_phase ? 'btn-next-phase' : 'btn-save-text'; ?>"
                     type="button" class="btn btn-success ms-2"
+                    aria-label="<?php echo $has_next_phase ? 'Next' : 'Save'; ?>"
                     data-bs-toggle="tooltip" data-bs-custom-class="custom-tooltip"
                     data-bs-placement="bottom"
                     data-bs-title="<?php echo $has_next_phase 
@@ -75,7 +76,7 @@ require_once PUBLIC_PATH . 'head.php';
                         : 'Close & mark underlined words as reviewed'; ?>">
                     <?php echo $has_next_phase
                         ? 'Next&nbsp;<span class="bi bi-skip-end-circle-fill"></span>'
-                        : 'Save&nbsp;<span class="bi bi-save"></span>'; ?>
+                        : '<span class="reader-save-label">Save&nbsp;</span><span class="bi bi-save"></span>'; ?>
                     
                 </button>
                 
