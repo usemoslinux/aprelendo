@@ -37,7 +37,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let current_card_index = 0;
     let correct_answers = 0;
     let selected_answers = [];
-    const has_lingobot = nuance_page.dataset.hasLingobot === "1";
+    const has_google_token = nuance_page.dataset.hasGoogleToken === "1";
     const start_battle_btn_text = start_battle_btn.textContent.trim();
     const public_sets_modal = new bootstrap.Modal(public_sets_modal_elem);
     const CLASH_MIN_X = 42;
@@ -280,7 +280,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         play_set_select.disabled = false;
-        start_battle_btn.disabled = !has_lingobot;
+        start_battle_btn.disabled = !has_google_token;
         play_set_select.innerHTML = sets
             .map((set) => {
                 return `<option value="${set.id}">${escapeHtml(set.title)} (${set.words.length})</option>`;
@@ -288,7 +288,7 @@ document.addEventListener("DOMContentLoaded", () => {
             .join("");
         updateBattleGoalFromSelectedSet();
 
-        if (!has_lingobot) {
+        if (!has_google_token) {
             play_help.innerHTML =
                 "Configure Lingobot in your profile to generate fair contrastive cards.";
         }
@@ -518,7 +518,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         start_battle_btn.disabled =
-            is_loading || !has_lingobot || sets.length === 0;
+            is_loading || !has_google_token || sets.length === 0;
     }
 
     /**
@@ -527,7 +527,7 @@ document.addEventListener("DOMContentLoaded", () => {
      */
     function setStartButtonLoading(is_loading) {
         start_battle_btn.disabled =
-            is_loading || !has_lingobot || sets.length === 0;
+            is_loading || !has_google_token || sets.length === 0;
 
         if (is_loading) {
             start_battle_btn.innerHTML = `
@@ -593,7 +593,7 @@ document.addEventListener("DOMContentLoaded", () => {
     async function startBattle() {
         clearAlert();
 
-        if (!has_lingobot) {
+        if (!has_google_token) {
             showAlert(
                 "Configure Lingobot in your profile to play Nuance Battle.",
                 "warning",

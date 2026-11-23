@@ -7,12 +7,12 @@ use Aprelendo\AuthGuard;
 
 $user = AuthGuard::requirePageUser();
 
-$has_hf_token = !empty($user->hf_token);
+$has_google_token = !empty($user->google_ai_studio_token);
 ?>
 
 <!-- AI Bot Text Modal -->
 <div class="modal fade" id="ask-ai-bot-modal" data-keyboard="true" tabindex="-1"
-     data-has-hf-token="<?php echo $has_hf_token ? '1' : '0'; ?>"
+     data-has-google-token="<?php echo $has_google_token ? '1' : '0'; ?>"
      aria-labelledby="ask-ai-bot-modal-label" aria-modal="true" role="dialog">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
@@ -30,10 +30,10 @@ $has_hf_token = !empty($user->hf_token);
                         <div class="mb-3">
                             <label for="ai-provider" class="form-label">Select AI Provider</label>
                             <select class="form-select" id="ai-provider">
-                                <option value="lingobot" <?php echo $has_hf_token ? 'selected' : 'disabled'; ?>>
-                                    Lingobot (Hugging Face)
+                                <option value="lingobot" <?php echo $has_google_token ? 'selected' : 'disabled'; ?>>
+                                    Lingobot (Google Gemini)
                                 </option>
-                                <option value="claude" <?php echo !$has_hf_token ? 'selected' : ''; ?>>
+                                <option value="claude" <?php echo !$has_google_token ? 'selected' : ''; ?>>
                                     Claude
                                 </option>
                                 <option value="openai">OpenAI</option>

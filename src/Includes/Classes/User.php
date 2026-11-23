@@ -16,7 +16,7 @@ class User extends DBEntity
     public string $activation_hash = '';
     public bool   $is_active = false;
     public string $google_id = '';
-    public string $hf_token = '';
+    public string $google_ai_studio_token = '';
     public ?string $reset_token = null;
     public ?string $reset_token_expires = null;
     public string $date_created = '';
@@ -53,7 +53,7 @@ class User extends DBEntity
             $this->activation_hash     = $record['activation_hash'];
             $this->is_active           = $record['is_active'];
             $this->google_id           = $record['google_id'];
-            $this->hf_token            = $record['hf_token'];
+            $this->google_ai_studio_token = $record['google_ai_studio_token'];
             $this->reset_token         = $record['reset_token'];
             $this->reset_token_expires = $record['reset_token_expires'];
             $this->date_created        = $record['date_created'];
@@ -140,7 +140,7 @@ class User extends DBEntity
         $new_password = $user_data['new_password'] ?? null; // Default to null if not set
         $new_native_lang = $user_data['new_native_lang'];
         $new_lang = $user_data['new_lang'];
-        $hf_token = $user_data['hf_token'];
+        $google_ai_studio_token = $user_data['google_ai_studio_token'];
 
         // Verify the user's password
         if (empty($this->google_id) && !UserPassword::verify($password, $this->password_hash)) {
@@ -160,8 +160,8 @@ class User extends DBEntity
         }
 
         // Prepare the parameters and SQL statement
-        $params = [$new_username, $new_email, $new_native_lang, $new_lang, $hf_token];
-        $sql = "UPDATE `{$this->table}` SET `name`=?, `email`=?, `native_lang_iso`=?, `learning_lang_iso`=?, `hf_token`=?";
+        $params = [$new_username, $new_email, $new_native_lang, $new_lang, $google_ai_studio_token];
+        $sql = "UPDATE `{$this->table}` SET `name`=?, `email`=?, `native_lang_iso`=?, `learning_lang_iso`=?, `google_ai_studio_token`=?";
 
         // Add password hash if a new password is provided
         if (!empty($new_password)) {

@@ -5,7 +5,6 @@ require_once '../Includes/bootstrap.php'; // initialize application
 
 use Aprelendo\AuthGuard;
 use Aprelendo\SupportedLanguages;
-use Aprelendo\SecureEncryption;
 
 $user = AuthGuard::requirePageUser();
 require_once PUBLIC_PATH . 'head.php';
@@ -140,71 +139,68 @@ $google_login = !empty($user->google_id);
                         <div class="card-header">Lingobot</div>
                         <div class="card-body">
                             <div class="mb-3">
-                                <label for="hf-token">Hugging Face API key:</label>
+                                <label for="google-ai-studio-token">Google AI Studio API key:</label>
+                                <p class="small text-secondary mb-1">
+                                    <?php echo $user->google_ai_studio_token !== '' ? 'Configured' : 'Not configured'; ?>.
+                                    Leave blank to keep your saved key, or enter a new key to replace it.
+                                </p>
                                 <div class="input-group">
-                                    <input type="password" id="hf-token" name="hf-token" class="form-control"
-                                        value="<?php
-                                            $crypto = new SecureEncryption(ENCRYPTION_KEY);
-                                            echo $crypto->decrypt($user->hf_token);
-                                            ?>" maxlength="40" autocomplete="off">
+                                    <input type="password" id="google-ai-studio-token" name="google-ai-studio-token" class="form-control"
+                                        maxlength="1024" autocomplete="new-password">
                                     <button class="btn btn-outline-secondary show-hide-password-btn" type="button"
-                                        aria-label="Show/hide Hugging Face API key" tabindex="-1">
+                                        aria-label="Show/hide Google AI Studio API key" tabindex="-1">
                                         <span class="bi bi-eye-slash-fill" aria-hidden="true"></span></button>
+                                </div>
+                                <div class="form-check mt-2">
+                                    <input type="checkbox" id="remove-google-ai-studio-token"
+                                        name="remove-google-ai-studio-token" value="1" class="form-check-input">
+                                    <label for="remove-google-ai-studio-token" class="form-check-label">
+                                        Remove saved API key (disables Lingobot and Nuance Battle)
+                                    </label>
                                 </div>
                             </div>
                             <div class="text-end">
                                 <a href="javascript:;" title="Help" data-bs-toggle="collapse"
-                                    data-bs-target="#help-hf-api-key">Help
+                                    data-bs-target="#help-google-ai-studio-token">Help
                                     <span class="bi bi-question-circle"></span>
                                 </a>
                             </div>
-                            <div id="help-hf-api-key" class="collapse small">
+                            <div id="help-google-ai-studio-token" class="collapse small">
                                 <hr>
                                 <p>
-                                    To use Lingobot, Aprelendo sends your question to Hugging Face and
-                                    authenticates the request with the Hugging Face token you choose to save here.
-                                    Using your own Hugging Face account keeps that access under your control: you can
-                                    replace or revoke the token at any time if you suspect an issue. Hugging Face may
+                                    To use Lingobot, Aprelendo sends your question to Google Gemini and
+                                    authenticates the request with the Google AI Studio API key you choose to save here.
+                                    Using your own Google AI Studio account keeps that access under your control: you can
+                                    replace or revoke the key at any time if you suspect an issue. Google may
                                     also apply its own usage limits.
                                 </p>
 
-                                <p>Follow these steps to create a free Hugging Face account and generate an access
-                                    token for Lingobot:</p>
+                                <p>Follow these steps to create a free Google AI Studio API key for Lingobot:</p>
 
                                 <ol>
                                     <li>
-                                        <p><strong>Create an account:</strong></p>
+                                        <p><strong>Open Google AI Studio:</strong></p>
                                         <p>
-                                            Visit <a href="https://huggingface.co/" target="_blank"
-                                                rel="noopener noreferrer">https://huggingface.co/</a> and click on "Sign
-                                            Up" to
-                                            create an account. If you already have an account, log in.
+                                            Visit <a href="https://aistudio.google.com/" target="_blank"
+                                                rel="noopener noreferrer">Google AI Studio</a> and sign in with your
+                                            Google account.
                                         </p>
                                     </li>
                                     <li>
-                                        <p><strong>Create an access token:</strong></p>
+                                        <p><strong>Generate an API key:</strong></p>
                                         <ol>
-                                            <li>Click on your user icon in the top-right corner of the page.</li>
-                                            <li>From the dropdown menu, select "Access tokens".</li>
-                                            <li>Click the "<a
-                                                    href="https://huggingface.co/settings/tokens/new?globalPermissions=inference.serverless.write&tokenType=fineGrained"
-                                                    target="_blank" rel="noopener noreferrer">Create new token</a>"
-                                                button.</li>
-                                            <li>Switch to the "Fine-grained" tab.</li>
-                                            <li>Under "Permissions", check only the option for "Make calls to the
-                                                serverless Inference API".</li>
-                                            <li>Give your token a name, such as <strong>"Lingobot"</strong>, and click
-                                                the "Create" button.</li>
+                                            <li>Click on "Get API key" in the left sidebar.</li>
+                                            <li>Click "Create API key".</li>
+                                            <li>Copy the generated API key.</li>
                                         </ol>
                                     </li>
                                     <li>
-                                        <p><strong>Copy the token:</strong></p>
-                                        <p>Once the token is created, copy it. Then, paste it into the "Hugging Face
-                                            API key" text box above and click the "Save" button below. Your token is
+                                        <p><strong>Save the key:</strong></p>
+                                        <p>Paste the API key into the text box above and click the "Save" button below. Your key is
                                             stored encrypted on our servers and used only to authenticate Lingobot
                                             requests made from your account. It is not exposed to other users, and you
                                             can remove or replace it here at any time. If you want to invalidate it
-                                            completely, revoke it from your Hugging Face account.
+                                            completely, revoke it from your Google AI Studio account.
                                         </p>
                                     </li>
                                 </ol>

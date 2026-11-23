@@ -65,9 +65,9 @@ if (!$user_auth->isLoggedIn()) {
                             it publicly.
                         </li>
                         <li><strong>Optional Lingobot data:</strong> if you choose to use Lingobot, you may save a
-                            Hugging Face token in your profile. We store that token in encrypted form and use it
+                            Google AI Studio API key in your profile. We store that key in encrypted form and use it
                             only to authenticate Lingobot requests made from your account. When you use Lingobot,
-                            the prompts you submit are sent to Hugging Face to generate a reply.</li>
+                            the prompts you submit are sent to Google Gemini to generate a reply.</li>
                         <li><strong>Technical and security data:</strong> IP address, browser or device details,
                             and similar request data may be processed for security, contact requests, password
                             reset emails, diagnostics, embedded third-party content, and analytics on the hosted
@@ -121,8 +121,8 @@ if (!$user_auth->isLoggedIn()) {
                     <ul>
                         <li><strong>Google:</strong> if you choose Google Sign-In, Google is involved in the
                             authentication flow.</li>
-                        <li><strong>Hugging Face:</strong> if you use Lingobot, your encrypted token is decrypted on
-                            our server and used to authenticate requests sent to Hugging Face together with the
+                        <li><strong>Google AI Studio:</strong> if you use Lingobot, your encrypted API key is decrypted on
+                            our server and used to authenticate requests sent to Google Gemini together with the
                             prompts you submit.</li>
                         <li><strong>YouTube and other embedded content providers:</strong> if you load embedded or
                             linked third-party content, those providers may receive request and usage data from
@@ -151,8 +151,8 @@ if (!$user_auth->isLoggedIn()) {
                         <li>You can access and update your account data from your profile page.</li>
                         <li>You can choose not to use optional features such as Google Sign-In, Lingobot, or PayPal
                             donations.</li>
-                        <li>You can remove or replace your Hugging Face token at any time from your profile and can
-                            revoke it from your Hugging Face account.</li>
+                        <li>You can remove or replace your Google AI Studio API key at any time from your profile and can
+                            revoke it from your Google AI Studio account.</li>
                         <li>You can manage cookie preferences in your browser.</li>
                         <li>You can contact us if you have questions about your data.</li>
                     </ul>

@@ -12,7 +12,7 @@ require_once PUBLIC_PATH . "header.php";
 ?>
 
 <div id="nuance-page" class="container mtb d-flex flex-grow-1 flex-column"
-    data-has-lingobot="<?php echo !empty($user->hf_token) ? "1" : "0"; ?>">
+    data-has-google-token="<?php echo !empty($user->google_ai_studio_token) ? "1" : "0"; ?>">
     <div class="row">
         <div class="col-12">
             <nav>

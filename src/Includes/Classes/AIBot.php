@@ -7,8 +7,8 @@ use Aprelendo\SupportedLanguages;
 
 class AIBot
 {
-    private const BASE_URL = 'https://router.huggingface.co/v1/chat/completions';
-    private const MODEL = 'Qwen/Qwen3.8-27B:novita';
+    private const BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
+    private const MODEL = 'gemini-3.5-flash-lite';
     private const NUANCE_BLANK = '____';
     private $api_key = '';
     private $lang = '';
@@ -20,7 +20,13 @@ class AIBot
     public function __construct(string $api_key, string $learning_lang_iso, string $native_lang_iso)
     {
         $crypto = new SecureEncryption(ENCRYPTION_KEY);
-        $this->api_key = $crypto->decrypt($api_key);
+        $decrypted_key = $crypto->decrypt($api_key);
+        if (!is_string($decrypted_key) || trim($decrypted_key) === ''
+            || strlen(trim($decrypted_key)) > 1024
+            || !preg_match('/\A[\x21-\x7E]+\z/', trim($decrypted_key))) {
+            throw new UserException('Please save a valid Google AI Studio API key in your profile.');
+        }
+        $this->api_key = trim($decrypted_key);
         $this->lang = SupportedLanguages::get($learning_lang_iso, 'name');
         $this->native_lang = SupportedLanguages::get($native_lang_iso, 'name');
     }
@@ -33,17 +39,14 @@ class AIBot
      */
     public function streamReply(string $prompt): void
     {
-        $STOP = "<END>";
-
         $data = [
             "model" => self::MODEL,
-            "chat_template_kwargs" => ["enable_thinking" => false],
             "messages" => [
                 [
                     "role" => "system",
                     "content" =>
                         "You are a language tutor. Keep every answer extremely concise: at most 3 sentences or 80 words. "
-                        . "If the user asks for examples, give at most 2. End every reply with the marker {$STOP}. "
+                        . "If the user asks for examples, give at most 2. "
                         . "Your role is to explain vocabulary, usage, and subtle distinctions in {$this->lang}. "
                         . "Always assume questions refer to {$this->lang}, even if written in English. "
                         . "Write explanations in English, but the vocabulary under analysis must appear in {$this->lang}. "
@@ -56,13 +59,11 @@ class AIBot
                 ]
             ],
             "max_tokens" => 512,  // Allow translations while the prompt keeps the answer concise.
-            "temperature" => 0.1, // low = terse, less rambling
-            "top_p" => 0.9,       // optional; keeps sampling stable
-            "stop" => [$STOP],    // the model must end with this marker
             "stream" => true
         ];
 
-        $state = ['content' => false, 'finished' => false, 'finish_reason' => null, 'error' => false];
+        $state = ['content' => false, 'finished' => false, 'finish_reason' => null,
+            'error' => false, 'error_body' => ''];
         $options = [
             CURLOPT_HTTPHEADER => [
                 "Authorization: Bearer {$this->api_key}",
@@ -87,7 +88,8 @@ class AIBot
                 throw new UserException(curl_errno($ch) === CURLE_OPERATION_TIMEDOUT
                     ? 'Lingobot timed out. Please try again.' : 'Unable to connect to the AI provider. Please try again.');
             }
-            $this->checkResponseStatus($status);
+            // With a write callback, curl_exec returns true, not the response body.
+            $this->checkResponseStatus($status, $state['error_body']);
             if ($state['error']) {
                 throw new UserException('The AI provider reported an error. Please try again.');
             }
@@ -130,7 +132,7 @@ class AIBot
             . '{"cards":[{"target_word":"word","sentence":"Sentence with ____ blank.","explanation":"Brief English explanation of why this word fits best."}]}';
 
         $max_tokens = min(5000, max(1400, count($words) * 220));
-        $raw_reply = $this->requestReply($system_prompt, $user_prompt, $max_tokens, 0.2);
+        $raw_reply = $this->requestReply($system_prompt, $user_prompt, $max_tokens);
         return $this->parseNuanceBattleCards($raw_reply, $words);
     }
 
@@ -140,18 +142,15 @@ class AIBot
      * @param string $system_prompt
      * @param string $user_prompt
      * @param int $max_tokens
-     * @param float $temperature
      * @return string
      */
     private function requestReply(
         string $system_prompt,
         string $user_prompt,
-        int $max_tokens = 800,
-        float $temperature = 0.1
+        int $max_tokens = 800
     ): string {
         $data = [
             "model" => self::MODEL,
-            "chat_template_kwargs" => ["enable_thinking" => false],
             "messages" => [
                 [
                     "role" => "system",
@@ -163,8 +162,6 @@ class AIBot
                 ]
             ],
             "max_tokens" => $max_tokens,
-            "temperature" => $temperature,
-            "top_p" => 0.9,
             "stream" => false
         ];
 
@@ -192,7 +189,7 @@ class AIBot
         }
 
         curl_close($ch);
-        $this->checkResponseStatus($status);
+        $this->checkResponseStatus($status, $reply);
         $decoded_reply = json_decode($reply, true);
 
         if (isset($decoded_reply['error'])) {
@@ -288,6 +285,8 @@ class AIBot
         return function ($ch, $chunk) use (&$buffer, &$data_lines, &$state) {
             // HTTP error bodies are not SSE and must not be forwarded as answer text.
             if (curl_getinfo($ch, CURLINFO_HTTP_CODE) >= 400) {
+                // Bound memory usage while retaining Google's JSON error details.
+                $state['error_body'] = substr(($state['error_body'] ?? '') . $chunk, 0, 65536);
                 return strlen($chunk);
             }
             $buffer .= $chunk;
@@ -349,19 +348,33 @@ class AIBot
         $this->flushOutput();
     }
 
-    private function checkResponseStatus(int $status): void
+    private function checkResponseStatus(int $status, string $body): void
     {
         if ($status >= 200 && $status < 300) {
             return;
         }
+
+        $provider_error = '';
+        $decoded = json_decode($body, true);
+        if (is_string($decoded['error']['message'] ?? null)) {
+            // Provider errors can echo request values. Never expose the saved key.
+            $detail = $decoded['error']['message'];
+            if ($this->api_key !== '') {
+                $detail = str_replace($this->api_key, '[redacted]', $detail);
+            }
+            $detail = preg_replace('/AIza[A-Za-z0-9_-]+|hf_[A-Za-z0-9]+/', '[redacted]', $detail);
+            $provider_error = ' ' . mb_substr(preg_replace('/\s+/', ' ', $detail), 0, 1000);
+        }
+
         $message = match ($status) {
-            401, 403 => 'Check your Hugging Face token and its Inference Providers permission in your profile.',
-            402 => 'Your Hugging Face inference credits are exhausted. Check your Hugging Face billing settings.',
+            401, 403 => 'Check your Google AI Studio token in your profile.',
+            402 => 'Your Google AI Studio quota is exhausted. Check your Google AI Studio billing settings.',
             429 => 'The AI provider is rate limiting requests. Please try again shortly.',
             404, 410, 503 => 'The selected AI model or provider is unavailable. Please try again later.',
             default => 'The AI provider could not complete the request. Please try again.'
         };
-        throw new UserException("{$message} (HTTP {$status})");
+
+        throw new UserException("{$message} (HTTP {$status}){$provider_error}");
     }
 
     /**

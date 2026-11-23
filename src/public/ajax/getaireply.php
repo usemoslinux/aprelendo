@@ -15,14 +15,25 @@ header('X-Accel-Buffering: no'); // Disable buffering in Nginx
 header('Connection: keep-alive');
 
 try {
-    if (!isset($_POST['prompt']) || empty($_POST['prompt'])) {
+    if (empty($user->google_ai_studio_token)) {
+        throw new UserException('Configure your Google AI Studio API key in your profile to use Lingobot.');
+    }
+    $prompt = $_POST['prompt'] ?? '';
+    if (!is_string($prompt) || !preg_match('//u', $prompt)) {
         throw new UserException('Error: Empty or malformed prompt.');
     }
+    $prompt = trim($prompt);
+    if ($prompt === '' || preg_match('/\A\s*\z/u', $prompt)) {
+        throw new UserException('Please enter a question.');
+    }
+    if (mb_strlen($prompt) > 4000) {
+        throw new UserException('Please keep your question to 4000 characters or fewer.');
+    }
 
-    $ai_bot = new AIBot($user->hf_token, $user->lang, $user->native_lang);
+    $ai_bot = new AIBot($user->google_ai_studio_token, $user->lang, $user->native_lang);
 
     // Stream the AI response
-    $ai_bot->streamReply($_POST['prompt']);
+    $ai_bot->streamReply($prompt);
 } catch (UserException $e) {
     echo json_encode(['type' => 'error', 'message' => $e->getMessage()], JSON_INVALID_UTF8_SUBSTITUTE) . "\n";
     exit;

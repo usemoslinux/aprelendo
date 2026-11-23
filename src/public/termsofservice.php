@@ -45,7 +45,7 @@ if (!$user_auth->isLoggedIn()) {
                             <li>Aprelendo is a language-learning service, not a general-purpose publishing platform.</li>
                             <li>You remain responsible for the content you upload or share.</li>
                             <li>Private content stays private unless you choose to publish it to shared areas.</li>
-                            <li>Optional third-party services such as Google Sign-In, YouTube, Hugging Face, and
+                            <li>Optional third-party services such as Google Sign-In, YouTube, Google Gemini, and
                                 PayPal have their own terms and privacy practices.</li>
                         </ul>
                     </div>
@@ -115,7 +115,7 @@ if (!$user_auth->isLoggedIn()) {
                 <section aria-labelledby="third-party-services">
                     <h2 id="third-party-services" class="h6">6. Third-party services and donations</h2>
                     <p>Some features depend on third-party services. These include optional Google Sign-In,
-                        YouTube-based content, Hugging Face for Lingobot, PayPal for donations, and external
+                        YouTube-based content, Google Gemini for Lingobot, PayPal for donations, and external
                         resources such as dictionaries or embedded assets. Your use of those services may also be
                         subject to their own terms and privacy policies.</p>
                     <p>Donations are optional. Payment processing is handled by PayPal, not by Aprelendo directly,

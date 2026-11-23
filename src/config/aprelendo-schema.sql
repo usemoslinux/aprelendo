@@ -405649,7 +405649,7 @@ CREATE TABLE `users` (
   `activation_hash` varchar(64) NOT NULL,
   `is_active` tinyint(1) NOT NULL DEFAULT 0,
   `google_id` varchar(255) NOT NULL DEFAULT '',
-  `hf_token` varchar(128) NOT NULL DEFAULT '',
+  `google_ai_studio_token` text NOT NULL DEFAULT '',
   `reset_token` varchar(64) DEFAULT NULL,
   `reset_token_expires` datetime DEFAULT NULL,
   `date_created` timestamp NOT NULL DEFAULT current_timestamp()

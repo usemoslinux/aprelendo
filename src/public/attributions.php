@@ -56,11 +56,8 @@ if (!$user_auth->isLoggedIn()) {
                                 rel="noopener noreferrer">Bootstrap</a>, by Bootstrap Team
                         </li>
                         <li>
-                            <a href="https://huggingface.co/" target="_blank" rel="noopener noreferrer">Hugging
-                                Face</a>, for providing access to machine learning models used to power Aprelendo's
-                            AI capabilities. The <a href="https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct"
-                                target="_blank" rel="noopener noreferrer">Qwen3-VL-8B instruct model</a> by
-                            Alibaba is used to power Lingobot.
+                            <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">Google Gemini</a>,
+                            for providing the AI model that powers Lingobot's language-tutoring capabilities.
                         </li>
                         <li>
                             <a href="https://github.com/mozilla/readability" target="_blank"

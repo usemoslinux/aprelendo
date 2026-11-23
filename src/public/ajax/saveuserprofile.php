@@ -29,10 +29,29 @@ try {
     $new_password2 = $_POST['newpassword-confirmation'] ?? '';
     $src_lang = $_POST['src_lang'] ?? '';
     $to_lang = $_POST['to_lang'] ?? '';
-    $hf_token = $_POST['hf-token'] ?? '';
+    $new_api_key = $_POST['google-ai-studio-token'] ?? '';
+    $remove_api_key = $_POST['remove-google-ai-studio-token'] ?? '';
+    if (!is_string($new_api_key) || !is_string($remove_api_key)
+        || !in_array($remove_api_key, ['', '1'], true)) {
+        throw new UserException('Invalid API key settings.');
+    }
+    $new_api_key = trim($new_api_key);
+    if (strlen($new_api_key) > 1024
+        || ($new_api_key !== '' && !preg_match('/\A[\x21-\x7E]+\z/', $new_api_key))) {
+        throw new UserException('API key must be at most 1024 characters with no whitespace or control characters.');
+    }
+    if ($remove_api_key === '1' && $new_api_key !== '') {
+        throw new UserException('Choose either to replace your API key or remove it, not both.');
+    }
 
-    $crypto = new SecureEncryption(ENCRYPTION_KEY);
-    $hf_token = $hf_token === '' ? '' : $crypto->encrypt($hf_token);
+    // Never send the saved plaintext key to the browser or re-encrypt it unnecessarily.
+    $google_ai_studio_token = $user->google_ai_studio_token;
+    if ($remove_api_key === '1') {
+        $google_ai_studio_token = '';
+    } elseif ($new_api_key !== '') {
+        $crypto = new SecureEncryption(ENCRYPTION_KEY);
+        $google_ai_studio_token = $crypto->encrypt($new_api_key);
+    }
 
     $user_data = [
         'new_username' => $username,
@@ -41,7 +60,7 @@ try {
         'new_password' => $new_password1,
         'new_native_lang' => $src_lang,
         'new_lang' => $to_lang,
-        'hf_token' => $hf_token
+        'google_ai_studio_token' => $google_ai_studio_token
     ];
 
     if (empty($new_password1) && empty($new_password2)) {

@@ -61,7 +61,7 @@ function initializeAIBotModal() {
         openai: 'https://chatgpt.com/'
     };
     const default_provider = $('#ai-provider').val();
-    const has_hf_token = $('#ask-ai-bot-modal').attr('data-has-hf-token') === '1';
+    const has_google_token = $('#ask-ai-bot-modal').attr('data-has-google-token') === '1';
 
     $('#ask-ai-bot-modal').on('show.bs.modal', handleModalShow);
     $('#ai-provider').on('change', handleProviderChange);
@@ -169,9 +169,9 @@ function initializeAIBotModal() {
         let provider_help = `${provider_label} will open in a new tab with this prompt.`;
 
         if (selected_provider === 'lingobot') {
-            provider_help = has_hf_token
-                ? 'Lingobot uses your Hugging Face token and answers inside this modal.'
-                : 'Configure your Hugging Face token in your profile to use Lingobot here.';
+            provider_help = has_google_token
+                ? 'Lingobot uses your Google AI Studio token and answers inside this modal.'
+                : 'Configure your Google AI Studio token in your profile to use Lingobot here.';
         }
 
         $('#ai-provider-help').text(provider_help);
@@ -323,9 +323,9 @@ function initializeAIBotModal() {
         const prompt_text = replaceWordWithQuotes(custom_prompt, current_word);
 
         if (selected_provider === 'lingobot') {
-            if (!has_hf_token) {
+            if (!has_google_token) {
                 showAIBotAlert(
-                    'Lingobot requires a Hugging Face token. Configure it in your profile or choose Claude/OpenAI.',
+                    'Lingobot requires a Google AI Studio token. Configure it in your profile or choose Claude/OpenAI.',
                     'alert-warning',
                     'Lingobot unavailable'
                 );

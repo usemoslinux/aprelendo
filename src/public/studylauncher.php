@@ -10,7 +10,7 @@ $user = AuthGuard::requirePageUser();
 require_once PUBLIC_PATH . "head.php";
 require_once PUBLIC_PATH . "header.php";
 
-$lingobot_configured = !empty($user->hf_token);
+$lingobot_configured = !empty($user->google_ai_studio_token);
 
 $ai_card_border_class = $lingobot_configured
     ? "border-success"

@@ -22,7 +22,7 @@ if (empty($_POST)) {
 }
 
 try {
-    if (empty($user->hf_token)) {
+    if (empty($user->google_ai_studio_token)) {
         throw new UserException('Configure Lingobot in your profile to play Nuance Battle.');
     }
 
@@ -33,7 +33,7 @@ try {
         throw new UserException('Add at least two words to this set before playing.');
     }
 
-    $ai_bot = new AIBot($user->hf_token, $user->lang, $user->native_lang);
+    $ai_bot = new AIBot($user->google_ai_studio_token, $user->lang, $user->native_lang);
     $cards = $ai_bot->generateNuanceBattleCards($set['words']);
 
     $response = [
