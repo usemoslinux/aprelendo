@@ -70,6 +70,11 @@ if (!$user_auth->isLoggedIn()) {
                             before fetching texts from external web sources)
                         </li>
                         <li>
+                            <a href="https://github.com/markedjs/marked" target="_blank"
+                                rel="noopener noreferrer">marked</a>, by marked.js Team (used to render
+                            Lingobot's markdown responses)
+                        </li>
+                        <li>
                             <a href="https://github.com/bazh/subtitles-parser" target="_blank"
                                 rel="noopener noreferrer">Subtitles parser</a>, by <a
                                 href="https://github.com/bazh" target="_blank" rel="noopener noreferrer">Anton

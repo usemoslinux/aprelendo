@@ -73,8 +73,8 @@ $has_google_token = !empty($user->google_ai_studio_token);
 
                 <!-- AI Answer Section -->
                 <div id="ai-answer" class="d-none">
-                    <!-- AI's response will be displayed here -->
-                    <textarea id="text-ai-answer" class="form-control" rows="15" readonly></textarea>
+                    <!-- AI's response will be rendered here -->
+                    <div id="ai-answer-content"></div>
                     <small>AI can make mistakes. Use its answers as a reference only.</small>
                 </div>
             </div>
@@ -93,5 +93,9 @@ $has_google_token = !empty($user->google_ai_studio_token);
     </div>
 </div>
 
+<link rel="stylesheet" href="/css/showaibotmodal.css">
+
 <script defer src="/js/showaibotmodal.js"></script>
 <script defer src="/js/aibot.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js" defer></script>

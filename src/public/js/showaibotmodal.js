@@ -153,7 +153,7 @@ function initializeAIBotModal() {
     function showPromptForm() {
         $('#prompt-form').removeClass('d-none');
         $('#ai-answer').addClass('d-none');
-        $('#text-ai-answer').val('');
+        $('#ai-answer-content').empty();
         $('#back-footer').addClass('d-none');
         $('#normal-footer').removeClass('d-none');
     }
@@ -203,14 +203,25 @@ function initializeAIBotModal() {
         $('#ai-answer').removeClass('d-none');
         $('#normal-footer').addClass('d-none');
         $('#back-footer').removeClass('d-none');
-        $('#text-ai-answer').val('Lingobot is thinking...');
+        $('#ai-answer-content').text('Lingobot is thinking...');
 
         AIBot.streamReply(prompt_text, {
             onUpdate(markdown_so_far) {
-                $('#text-ai-answer').val(markdown_so_far);
+                // During streaming, show raw markdown so the user sees progress.
+                $('#ai-answer-content').text(markdown_so_far);
+            },
+            onDone(markdown) {
+                // Render the final markdown safely.
+                if (typeof marked !== 'undefined' && typeof DOMPurify !== 'undefined') {
+                    $('#ai-answer-content').html(DOMPurify.sanitize(marked.parse(markdown)));
+                } else {
+                    $('#ai-answer-content').text(markdown);
+                }
             },
             onError(error) {
-                $('#text-ai-answer').val(error.message || 'Failed to get response from AI. Please try again.');
+                $('#ai-answer-content').text(
+                    error.message || 'Failed to get response from AI. Please try again.'
+                );
             }
         });
     }
