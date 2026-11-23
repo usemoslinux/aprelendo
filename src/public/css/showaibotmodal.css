@@ -3,6 +3,7 @@
 /* Lingobot answer area — rendered markdown with fixed height and scroll */
 
 #ai-answer-content {
+    min-height: 350px;
     max-height: 350px;
     overflow-y: auto;
     padding: 0.75rem;
