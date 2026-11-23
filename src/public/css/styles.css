@@ -15,9 +15,9 @@
     --color-text-dark:  #cccccc;
 
     /* reader background color modes */
-    --color-bg-light: rgba(255, 255, 255, 0.96);
-    --color-bg-sepia: rgba(235, 231, 217, 0.96);
-    --color-bg-dark:  rgba(33, 37, 41, 0.96);
+    --color-bg-light: rgba(255, 255, 255, 0.75);
+    --color-bg-sepia: rgba(235, 231, 217, 0.75);
+    --color-bg-dark:  rgba(33, 37, 41, 0.75);
 }
 
 * {
@@ -751,7 +751,8 @@ a[role="menuitem"] {
     flex: 1 1 auto;
     overflow: auto;
     scrollbar-gutter: stable both-edges;
-    border: solid 1px var(--bs-gray-600);
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    /*border: solid 1px var(--bs-gray-600);*/
 }
 
 #text {
