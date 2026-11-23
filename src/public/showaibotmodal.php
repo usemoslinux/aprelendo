@@ -74,7 +74,8 @@ $has_google_token = !empty($user->google_ai_studio_token);
                 <!-- AI Answer Section -->
                 <div id="ai-answer" class="d-none">
                     <!-- AI's response will be rendered here -->
-                    <div id="ai-answer-content"></div>
+                    <div id="ai-answer-content" tabindex="0" role="region"
+                        aria-label="Lingobot response" aria-busy="false"></div>
                     <small>AI can make mistakes. Use its answers as a reference only.</small>
                 </div>
             </div>
@@ -97,5 +98,9 @@ $has_google_token = !empty($user->google_ai_studio_token);
 
 <script defer src="/js/showaibotmodal.js"></script>
 <script defer src="/js/aibot.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@18.2.1/lib/marked.umd.js"
+    integrity="sha384-eGsnYqMR1DwKM8Hap0jzlzZulA9iLneQ1yxDuryiYhQd2xn7qVXF+6yXoP7plj95"
+    crossorigin="anonymous" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"
+    integrity="sha384-DOUwTXbuiiQxlONuue5N42674XXDfjIJ/LTPtJMZ2ZV1Ir4NRQ3OnM/yM505YQAc"
+    crossorigin="anonymous" defer></script>

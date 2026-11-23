@@ -66,8 +66,8 @@ if (!$user_auth->isLoggedIn()) {
                         </li>
                         <li>
                             <a href="https://github.com/cure53/DOMPurify" target="_blank"
-                                rel="noopener noreferrer">DOMPurify</a>, by cure53 (used for security
-                            before fetching texts from external web sources)
+                                rel="noopener noreferrer">DOMPurify</a>, by cure53 (used to sanitize
+                            imported web content and rendered Lingobot responses)
                         </li>
                         <li>
                             <a href="https://github.com/markedjs/marked" target="_blank"

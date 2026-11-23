@@ -153,7 +153,8 @@ function initializeAIBotModal() {
     function showPromptForm() {
         $('#prompt-form').removeClass('d-none');
         $('#ai-answer').addClass('d-none');
-        $('#ai-answer-content').empty();
+        $('#ai-answer-content').empty().removeClass('ai-answer-plain-text')
+            .attr('aria-busy', 'false').scrollTop(0);
         $('#back-footer').addClass('d-none');
         $('#normal-footer').removeClass('d-none');
     }
@@ -193,6 +194,40 @@ function initializeAIBotModal() {
     }
 
     /**
+     * Renders only safe Markdown formatting, with a readable fallback.
+     * Images and other embedded content are intentionally excluded.
+     *
+     * @param {string} markdown - The accumulated response.
+     * @returns {void}
+     */
+    function renderAIAnswer(markdown) {
+        const $answer = $('#ai-answer-content');
+        const scroll_top = $answer.scrollTop();
+        if (typeof marked !== 'undefined' && typeof DOMPurify !== 'undefined') {
+            try {
+                const html = DOMPurify.sanitize(marked.parse(markdown), {
+                    ALLOWED_TAGS: [
+                        'p', 'br', 'strong', 'em', 'del', 's', 'a',
+                        'ul', 'ol', 'li', 'blockquote', 'pre', 'code',
+                        'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr',
+                        'table', 'thead', 'tbody', 'tr', 'th', 'td'
+                    ],
+                    ALLOWED_ATTR: ['href', 'title', 'start'],
+                    ALLOW_DATA_ATTR: false,
+                    ALLOW_ARIA_ATTR: false
+                });
+                $answer.removeClass('ai-answer-plain-text').html(html);
+                $answer.scrollTop(scroll_top);
+                return;
+            } catch (error) {
+                // Dependency or parsing failures must never insert unsanitized HTML.
+                console.error('Unable to render Lingobot Markdown.', error);
+            }
+        }
+        $answer.addClass('ai-answer-plain-text').text(markdown).scrollTop(scroll_top);
+    }
+
+    /**
      * Streams a Lingobot response into the modal answer area.
      *
      * @param {string} prompt_text - Final prompt text.
@@ -203,23 +238,19 @@ function initializeAIBotModal() {
         $('#ai-answer').removeClass('d-none');
         $('#normal-footer').addClass('d-none');
         $('#back-footer').removeClass('d-none');
-        $('#ai-answer-content').text('Lingobot is thinking...');
+        $('#ai-answer-content').addClass('ai-answer-plain-text')
+            .attr('aria-busy', 'true').text('Lingobot is thinking...').scrollTop(0);
 
         AIBot.streamReply(prompt_text, {
             onUpdate(markdown_so_far) {
-                // During streaming, show raw markdown so the user sees progress.
-                $('#ai-answer-content').text(markdown_so_far);
+                renderAIAnswer(markdown_so_far);
             },
             onDone(markdown) {
-                // Render the final markdown safely.
-                if (typeof marked !== 'undefined' && typeof DOMPurify !== 'undefined') {
-                    $('#ai-answer-content').html(DOMPurify.sanitize(marked.parse(markdown)));
-                } else {
-                    $('#ai-answer-content').text(markdown);
-                }
+                renderAIAnswer(markdown);
+                $('#ai-answer-content').attr('aria-busy', 'false');
             },
             onError(error) {
-                $('#ai-answer-content').text(
+                $('#ai-answer-content').addClass('ai-answer-plain-text').attr('aria-busy', 'false').text(
                     error.message || 'Failed to get response from AI. Please try again.'
                 );
             }
