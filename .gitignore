@@ -13,3 +13,4 @@ uploads/*
 cache/
 vendor/
 log-report.php
+/mariadb-low-memory.cnf
